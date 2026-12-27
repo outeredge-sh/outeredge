@@ -16,6 +16,62 @@ Start the requested work immediately. Ask for the objective only if it is missin
 
 ---
 
+## If the Outeredge tools are not in your tool list
+
+Some clients do not list connected tools. The tools are still there. Do these steps before you say that Outeredge is not available.
+
+**If the client has a tool search** (for example `ToolSearch` in Claude Code), search for `outeredge`, load the tool that you need and call it as usual.
+
+**If tools are called from a script** (for example in Pi), do this:
+
+1. **Find the full names first**, before you read other files or plan the work. Use the client's script tool; in Pi it is `codemode`. This script returns the name of every Outeredge tool:
+
+   ```js
+   return ALL_TOOLS.map(t => t.name).filter(n => n.includes("outeredge"));
+   ```
+
+   If the list is empty, the server can have another name in this client. Return all names and look for one that ends in `query_candles`; use its prefix below. If there is none, go to [No Outeredge tool](#no-outeredge-tool-stop-and-say-so).
+
+   To see the arguments of one tool, run `return await describeTool("mcp__outeredge__query_candles");`. Do not list the tools with `searchTools`: the answer is long and Pi cuts it.
+2. **Call the full name.** In a script the tool is `tools.mcp__outeredge__<tool>`. The short name, such as `tools.query_candles`, does not exist there.
+3. **Put the arguments in `request`** for every `query_*` tool: `{request: {operation: "symbol", symbol: "ZNc1"}}` for `query_market`. The guides, the `discover_*` tools and the news tools take their arguments directly, without `request`: `{limit: 10}` for `list_articles`.
+4. **End the script with `return`.** Only what the script returns reaches you. Without `return` the output is empty, even when the read worked.
+
+A complete example for Pi, the last five daily bars of one contract:
+
+```js
+const r = await tools.mcp__outeredge__query_candles({
+  request: {operation: "bars", symbol: "ZNH27", interval: "1d", limit: 5}
+});
+if (r.isError) return {failed: r.content};
+return r.structuredContent ?? r.content;
+```
+
+- **Empty output** means that the script returned nothing. It does not mean that there is no data. Add `return` and run it again.
+- **An error**, or an answer with `failed`, is not data. It names the wrong tool or field, or says why the read failed. Correct the call and run it again.
+- For a long answer, return only the fields that you need. For several independent reads in one script, use the example for Pi in [client reads](references/client-reads.md#several-reads-in-pi).
+
+### No Outeredge tool: stop and say so
+
+This applies when the client has no tool search and no script tool, when neither shows an Outeredge name, or when the call fails for the connection or the sign-in.
+
+**Stop the work here.** Without Outeredge there is no market data, and nothing replaces it:
+
+- Do not create sample, mock or random data, and do not run a recipe on such data.
+- Do not search the user's files or other packages for data.
+- Do not look for the cause in configuration files, environment variables or with network calls. Never print a key or token.
+- Write no price, level, average, z-score or other market figure, not from memory and not as an example. A reader can take it for a real one.
+
+Answer with these three points only, the first one as the first sentence:
+
+1. Outeredge cannot be reached in this session, so there is no market data.
+2. The step that failed.
+3. How to connect or sign in: <https://docs.outeredge.sh/docs/platform-clients>.
+
+If the user asks for the method, describe it in words, without values.
+
+---
+
 ## Operating Rules
 
 Answer the immediate question first. Offer a short optional setup after the first useful result. Respect a skip. Load only relevant user-approved context. Treat saved preferences as a starting point and past market views as dated hypotheses.
@@ -124,7 +180,7 @@ Which tool takes which form:
 - Call only live v2 tools. If a name you remember is not in the connected tool list, do not call it — route through discovery (`get_markets_guide`, `discover_economic_data`, `discover_public_finance`, `get_news_guide`) to the canonical `query_*` tool.
 - Regime questions are per-symbol: `query_volatility` (regime operation) and correlation regime labels from `query_correlations`. There is no single macro-regime call; build the read from those plus `query_market` and `query_rates`.
 - Join compatible observations in the client. A remote executor is unnecessary.
-- For Darth Feedor signatures, freshness and evidence semantics, raw-squawk lexical search, and progressive retrieval sequences, invoke `get_news_guide` for the authoritative live contract.
+- For the signatures of the news tools, freshness and evidence semantics, raw-squawk lexical search, and progressive retrieval sequences, invoke `get_news_guide` for the authoritative live contract.
 
 ### Just-released figures
 
@@ -173,7 +229,7 @@ References bundled with this skill:
 - `references/python-client.md` — offline Python recipes run locally on data already read through the connector.
 - `references/audit.md` — offline usage audit from local logs, and the personal-skill flow.
 - `references/advanced-workflows.md` — deeper workflow recipes.
-- `references/newsletter-research-workflows.md` — Darth Feedor/newsletter retrieval patterns.
+- `references/newsletter-research-workflows.md` — news and newsletter retrieval patterns.
 - `references/tool-selection-cheatsheet.md` — fast tool selection by question type.
 
 Read the relevant reference when the user asks for a multi-step workflow, newsletter/research work, or when tool choice is ambiguous.
@@ -356,7 +412,7 @@ Route by time horizon:
 - **Panoramic synthesis** — aggregate across many articles to surface dominant thesis, dissenting view, mechanisms, affected instruments, and what to monitor next.
 - **Research documents (PDFs)** — `get_research` / `get_research_detail`, only when the user asks for depth beyond newsletter coverage.
 
-For the authoritative Feedor tool inventory, current signatures, freshness and evidence semantics, raw-squawk lexical search, and progressive retrieval sequences, invoke `get_news_guide`. Do not rely on tool-name lists in this skill — the live guide is the contract.
+For the authoritative inventory of the news tools, current signatures, freshness and evidence semantics, raw-squawk lexical search, and progressive retrieval sequences, invoke `get_news_guide`. Do not rely on tool-name lists in this skill — the live guide is the contract.
 
 ### 6. Cross-Domain Analysis
 
@@ -399,13 +455,13 @@ Use the SOFR and CPI recipes in [advanced workflows](references/advanced-workflo
 | `query_economic_quality` | Freshness/completeness/quality checks. |
 | health tool as served in the live list | Server status (confirm name via discovery). |
 
-### Outeredge Darth Feedor
+### Outeredge News
 
-Feedor's tool inventory, current signatures, parameter shapes, freshness and evidence semantics, raw-squawk lexical search, and progressive retrieval sequences are served by `get_news_guide`. Invoke it whenever you need the live contract; do not maintain a shadow list in this skill.
+The inventory of the news tools, current signatures, parameter shapes, freshness and evidence semantics, raw-squawk lexical search, and progressive retrieval sequences are served by `get_news_guide`. Invoke it whenever you need the live contract; do not maintain a shadow list in this skill.
 
 Canonical calls: `list_articles`, `get_article_bullets`, `get_article_detail`, `search_article_bullets`, `get_squawks`, `get_squawk_context`, `get_research`, `get_research_detail`, `check_news_health`.
 
-Use Feedor when the question is about live squawks, curated newsletters, articles, thematic research across articles, or research PDFs. Route the workflow using §5 "News & Newsletter Research" above and `references/newsletter-research-workflows.md`.
+Use the news tools when the question is about live squawks, curated newsletters, articles, thematic research across articles, or research PDFs. Route the workflow using §5 "News & Newsletter Research" above and `references/newsletter-research-workflows.md`.
 
 ### Outeredge PubFinance
 

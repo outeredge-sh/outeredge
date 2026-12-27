@@ -509,3 +509,40 @@ test("worker payloads exclude raw sources and repeated jobs cannot spend again",
   await assert.rejects(submit([jobs[0]]), /Duplicate/)
   assert.deepEqual(calls, [0])
 })
+
+// Clients such as Pi run a skill example as the body of an async function, with no timers and no modules.
+const skill = readFileSync(new URL("../plugins/outeredge/skills/outeredge/SKILL.md", import.meta.url), "utf8")
+const section = (text, from) => text.slice(text.indexOf(from)).split(/\n## /)[0]
+const scripts = text => [...text.matchAll(/^ *```js\n([\s\S]*?)^ *```/gm)].map(match => match[1])
+const AsyncFunction = (async () => {}).constructor
+const runScript = (code, tools) => new AsyncFunction("tools", "ALL_TOOLS", "setTimeout", "performance", code)(
+  tools, Object.keys(tools).map(name => ({name, description: ""})))
+
+test("the examples for clients that hide the tools use full names, the request object and return", async () => {
+  const [list, bars, ...rest] = scripts(section(skill, "## If the Outeredge tools are not in your tool list"))
+  assert.equal(rest.length, 0)
+  const calls = []
+  const answer = {structuredContent: {data: 1}, content: [], isError: false}
+  const tools = {bash: null, mcp__outeredge__query_candles: async args => { calls.push(args); return answer }}
+  assert.deepEqual(await runScript(list, tools), ["mcp__outeredge__query_candles"])
+  assert.deepEqual(await runScript(bars, tools), {data: 1})
+  assert.deepEqual(calls.map(args => Object.keys(args)), [["request"]])
+  const refused = {mcp__outeredge__query_candles: async () => ({isError: true, structuredContent: {data: {error: "x"}}, content: ["x"]})}
+  assert.deepEqual(await runScript(bars, refused), {failed: ["x"]})
+})
+
+test("the Pi example keeps good reads and names the failed ones", async () => {
+  const [several, ...rest] = scripts(section(source, "## Several reads in Pi"))
+  assert.equal(rest.length, 0)
+  const result = await runScript(several, {
+    mcp__outeredge__query_candles: async ({request}) => ({structuredContent: {symbol: request.symbol}}),
+    mcp__outeredge__query_market: async () => ({isError: true, content: [{type: "text", text: "busy"}]}),
+    mcp__outeredge__list_articles: async () => { throw Error("not connected") }
+  })
+  assert.deepEqual(result.bars, {symbol: "ZNH27"})
+  assert.equal(result.session.state, "failed")
+  assert.match(result.news.error, /not connected/)
+  // A tool that does not exist throws at once; the other reads must survive it.
+  const missing = await runScript(several, {mcp__outeredge__query_candles: async () => ({structuredContent: 1})})
+  assert.deepEqual([missing.bars, missing.session.state, missing.news.state], [1, "failed", "failed"])
+})
