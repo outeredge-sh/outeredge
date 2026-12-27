@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## [1.1.4] — 2026-12-27 — Liquidity index and Public Finance notes (OUTEREDGE-12)
+
+- `SKILL.md` and `docs/concepts.md` explain the five labels of the liquidity index in words. The tool returns the label with the reading.
+- `docs/concepts.md` names what each pillar of the index measures today.
+- Connection guide and README: the Public Finance notes say how the index treats a missing input, that its newest readings are provisional, and when each group of data counts as stale.
+
 ## [1.1.3] — 2026-12-27 — Clients that hide the tools, such as Pi (OUTEREDGE-4, OUTEREDGE-5)
 
 - Some clients, for example Pi, do not list the Outeredge tools; the model must call them in a script. `SKILL.md` now explains how: find the full tool name, put the arguments in `request`, and return the result. It has one complete example. In our tests small models failed at these steps, saw empty output and said that Outeredge was not available.
