@@ -448,7 +448,7 @@ LCI (method lci-4.0) = weighted average of the fiscal, monetary and plumbing pil
 
 ### Economic data
 
-CPI/PPI YoY NSA, MoM SA, values in pp; Oct-25 CPI missing (shutdown), so Oct-26 YoY/Nov-25 MoM are missing, not zero; FMP US GDP qoq is SAAR; source_policy=best prefers official, no vintages except ALFRED; times UTC; staleness measured from the reference period.
+CPI/PPI YoY NSA, MoM SA, values in pp; Oct-25 CPI missing (shutdown), so Oct-26 YoY/Nov-25 MoM are missing, not zero; US GDP qoq from the economic calendar is SAAR; source_policy=best prefers official, no vintages except ALFRED; times UTC; staleness measured from the reference period.
 
 ## Check the connection
 
