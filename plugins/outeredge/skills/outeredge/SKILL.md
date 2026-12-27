@@ -24,15 +24,15 @@ Some clients do not list connected tools. The tools are still there. Do these st
 
 **If tools are called from a script** (for example in Pi), do this:
 
-1. **Find the full names.** Use the client's script tool; in Pi it is `codemode`. This script returns the name of every Outeredge tool:
+1. **Find the full names first**, before you read other files or plan the work. Use the client's script tool; in Pi it is `codemode`. This script returns the name of every Outeredge tool:
 
    ```js
    return ALL_TOOLS.map(t => t.name).filter(n => n.includes("outeredge"));
    ```
 
-   If the list is empty, the server can have another name in this client. Return all names and look for one that ends in `query_candles`; use its prefix below.
+   If the list is empty, the server can have another name in this client. Return all names and look for one that ends in `query_candles`; use its prefix below. If there is none, go to [No Outeredge tool](#no-outeredge-tool-stop-and-say-so).
 
-   To see the arguments of one tool, run `return await describeTool("mcp__outeredge__query_candles");`.
+   To see the arguments of one tool, run `return await describeTool("mcp__outeredge__query_candles");`. Do not list the tools with `searchTools`: the answer is long and Pi cuts it.
 2. **Call the full name.** In a script the tool is `tools.mcp__outeredge__<tool>`. The short name, such as `tools.query_candles`, does not exist there.
 3. **Put the arguments in `request`** for every `query_*` tool: `{request: {operation: "symbol", symbol: "ZNc1"}}` for `query_market`. The guides, the `discover_*` tools and the news tools take their arguments directly, without `request`: `{limit: 10}` for `list_articles`.
 4. **End the script with `return`.** Only what the script returns reaches you. Without `return` the output is empty, even when the read worked.
@@ -51,7 +51,24 @@ return r.structuredContent ?? r.content;
 - **An error**, or an answer with `failed`, is not data. It names the wrong tool or field, or says why the read failed. Correct the call and run it again.
 - For a long answer, return only the fields that you need. For several independent reads in one script, use the example for Pi in [client reads](references/client-reads.md#several-reads-in-pi).
 
-**If no Outeredge tool can be reached** (the client has no tool search and no script tool, neither shows a name, or the call fails for the connection or the sign-in), say so in the first sentence, name the step that failed and say how to connect or sign in. Then stop. Give no prices, levels or other market figures, not even as an example or from memory. You may explain a method, without numbers.
+### No Outeredge tool: stop and say so
+
+This applies when the client has no tool search and no script tool, when neither shows an Outeredge name, or when the call fails for the connection or the sign-in.
+
+**Stop the work here.** Without Outeredge there is no market data, and nothing replaces it:
+
+- Do not create sample, mock or random data, and do not run a recipe on such data.
+- Do not search the user's files or other packages for data.
+- Do not look for the cause in configuration files, environment variables or with network calls. Never print a key or token.
+- Write no price, level, average, z-score or other market figure, not from memory and not as an example. A reader can take it for a real one.
+
+Answer with these three points only, the first one as the first sentence:
+
+1. Outeredge cannot be reached in this session, so there is no market data.
+2. The step that failed.
+3. How to connect or sign in: <https://docs.outeredge.sh/docs/platform-clients>.
+
+If the user asks for the method, describe it in words, without values.
 
 ---
 

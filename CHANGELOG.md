@@ -5,7 +5,7 @@ All notable changes to this project are documented here.
 ## [1.1.3] — 2026-12-27 — Clients that hide the tools, such as Pi (OUTEREDGE-4, OUTEREDGE-5)
 
 - Some clients, for example Pi, do not list the Outeredge tools; the model must call them in a script. `SKILL.md` now explains how: find the full tool name, put the arguments in `request`, and return the result. It has one complete example. In our tests small models failed at these steps, saw empty output and said that Outeredge was not available.
-- If no Outeredge tool can be reached, the agent says so first, says how to connect, and gives no prices, not even as an example.
+- If no Outeredge tool can be reached, `SKILL.md` tells the agent to stop, to say so first and to say how to connect. It must not give prices or other figures, also not from sample data.
 - `references/client-reads.md` has a short script for several reads at once in Pi. The longer helper there does not run in Pi, and the page now says so.
 - The Pi guide names the command that loads the skill: `/skill:outeredge`.
 - The skill no longer uses an internal service name for the news tools.
