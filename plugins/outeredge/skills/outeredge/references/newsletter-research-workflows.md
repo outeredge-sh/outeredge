@@ -5,7 +5,7 @@ For a broad survey, one [research worker](delegated-research.md) may own the fol
 Run list_articles and get_research together if both source types are requested. Select relevant IDs with summaries and send up to 20 distinct IDs to get_article_bullets in one call. Fetch only the missing evidence from a selected article or document. A title establishes identity. Attribute generated summaries as summaries, and quote only source text you read. When summaries are absent, disclose the gap or check another authorized source.
 
 
-Darth Feedor is not just "latest headlines". It supports progressive retrieval over squawks, newsletters, articles, and research PDFs. Choose the retrieval mode by the user's time horizon and depth need — then ask the Feedor MCP server for the current tool contract before dispatching calls.
+The Outeredge news tools are not just "latest headlines". They support progressive retrieval over squawks, newsletters, articles, and research PDFs. Choose the retrieval mode by the user's time horizon and depth need — then read the current tool contract with `get_news_guide` before dispatching calls.
 
 ## Retrieval mode by intent
 
@@ -31,11 +31,11 @@ Pulling full detail for ten articles wastes context and buries the signal.
 
 ## Cross-check against Market Data
 
-Feedor tells you what people are saying. Market Data tells you whether the market believes it. For any newsletter-driven thesis worth reporting, cross-check with `query_market` for the named symbols (via `discover_market_data`) before presenting it as actionable.
+The news tools tell you what people are saying. Market Data tells you whether the market believes it. For any newsletter-driven thesis worth reporting, cross-check with `query_market` for the named symbols (via `discover_market_data`) before presenting it as actionable.
 
 ## Authoritative tool contract
 
-For the current Feedor tool inventory, tool signatures, parameter shapes, freshness and evidence semantics, raw-squawk lexical search, and progressive retrieval sequences, invoke `get_news_guide` on the Feedor MCP server. Do not rely on any tool-name or parameter list embedded in this skill — the live guide is the contract. Canonical calls used here: `list_articles`, `get_article_bullets`, `get_article_detail`, `search_article_bullets`, `get_squawks`, `get_squawk_context`, `get_research`, `get_research_detail`.
+For the current inventory of the news tools, tool signatures, parameter shapes, freshness and evidence semantics, raw-squawk lexical search, and progressive retrieval sequences, invoke `get_news_guide`. Do not rely on any tool-name or parameter list embedded in this skill — the live guide is the contract. Canonical calls used here: `list_articles`, `get_article_bullets`, `get_article_detail`, `search_article_bullets`, `get_squawks`, `get_squawk_context`, `get_research`, `get_research_detail`.
 
 ## Good newsletter prompts
 

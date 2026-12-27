@@ -235,6 +235,20 @@ def false_claims() -> list[str]:
     ]
 
 
+# Internal names mean nothing to a member, and models repeat them in answers (OUTEREDGE-5).
+INTERNAL_RE = re.compile(r"feedor|\b(?:PROGRAM|OUTEREDGE|MMD|PLT)-\d+", re.IGNORECASE)
+
+
+def internal_names() -> list[str]:
+    return [
+        f"{path.relative_to(REPO)}:{number}: {match.group(0)}"
+        for path in sorted((REPO / "plugins/outeredge").rglob("*"))
+        if path.is_file() and path.suffix in {".md", ".json", ".py", ".html"}
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+        for match in INTERNAL_RE.finditer(line)
+    ]
+
+
 def main() -> int:
     wrong = [t for t in FALSE_EXAMPLES if not FALSE_CLAIM_RE.search(t)] + [t for t in TRUE_EXAMPLES if FALSE_CLAIM_RE.search(t)]
     if wrong:
@@ -245,6 +259,11 @@ def main() -> int:
         print("FALSE claim about explicit contracts (they are served):")
         for claim in claims:
             print(f"  {claim}")
+        return 1
+
+    names = internal_names()
+    if names:
+        print("Internal names in the published plugin:", *names, sep="\n  ")
         return 1
 
     unknown: dict[str, list[str]] = {}

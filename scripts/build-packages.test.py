@@ -242,7 +242,7 @@ class BuildPackagesTest(unittest.TestCase):
         self.assertFails(self.run_script("--check"), "OAuth path needs at least 3 numbered steps")
 
     def test_guide_fallback_before_oauth_fails(self):
-        status = "**Status:** Verified for sign-in and reads (grok.com, hosted; 2026-12-21; PROGRAM-29 seq35, and an earlier pass on 2026-12-20, PROGRAM-95 seq55). Grok web is hosted and shows no client version, so the date identifies the build. Token renewal is not yet verified."
+        status = "**Status:** Verified for sign-in and reads (grok.com, hosted; 2026-12-21, and an earlier pass on 2026-12-20). Grok web is hosted and shows no client version, so the date identifies the build. Token renewal is not yet verified."
         self.edit(GUIDE, status, status + "\n\n### Fallback: API key\n\nEarly fallback.\n")
         self.assertFails(self.run_script("--check"), "Fallback heading appears before the OAuth steps")
 

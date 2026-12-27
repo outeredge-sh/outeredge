@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here.
 
+## [1.1.3] — 2026-12-27 — Clients that hide the tools, such as Pi (OUTEREDGE-4, OUTEREDGE-5)
+
+- Some clients, for example Pi, do not list the Outeredge tools; the model must call them in a script. `SKILL.md` now explains how: find the full tool name, put the arguments in `request`, and return the result. It has one complete example. In our tests small models failed at these steps, saw empty output and said that Outeredge was not available.
+- If no Outeredge tool can be reached, the agent says so first, says how to connect, and gives no prices, not even as an example.
+- `references/client-reads.md` has a short script for several reads at once in Pi. The longer helper there does not run in Pi, and the page now says so.
+- The Pi guide names the command that loads the skill: `/skill:outeredge`.
+- The skill no longer uses an internal service name for the news tools.
+- The connection guide no longer shows internal ticket numbers.
+- CI runs the new examples and finds internal names in the plugin.
+
 ## [1.1.2] — 2026-12-26 — z-score and ADR examples, corrections (PROGRAM-215)
 
 - Two new Python examples that run on your computer, on data already read through the connector. `zscore`: how far the latest daily close of any future or spread lies from its average, in standard deviations. It gives no value when a trade date is missing or a holiday date does not fit the market. `move-adr`: a move over 1, 5 or 20 trade dates divided by the average daily range.
