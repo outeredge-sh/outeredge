@@ -30,6 +30,8 @@ Some clients do not list connected tools. The tools are still there. Do these st
    return ALL_TOOLS.map(t => t.name).filter(n => n.includes("outeredge"));
    ```
 
+   If the list is empty, the server can have another name in this client. Return all names and look for one that ends in `query_candles`; use its prefix below.
+
    To see the arguments of one tool, run `return await describeTool("mcp__outeredge__query_candles");`.
 2. **Call the full name.** In a script the tool is `tools.mcp__outeredge__<tool>`. The short name, such as `tools.query_candles`, does not exist there.
 3. **Put the arguments in `request`** for every `query_*` tool: `{request: {operation: "symbol", symbol: "ZNc1"}}` for `query_market`. The guides, the `discover_*` tools and the news tools take their arguments directly, without `request`: `{limit: 10}` for `list_articles`.
@@ -41,14 +43,15 @@ A complete example for Pi, the last five daily bars of one contract:
 const r = await tools.mcp__outeredge__query_candles({
   request: {operation: "bars", symbol: "ZNH27", interval: "1d", limit: 5}
 });
+if (r.isError) return {failed: r.content};
 return r.structuredContent ?? r.content;
 ```
 
 - **Empty output** means that the script returned nothing. It does not mean that there is no data. Add `return` and run it again.
-- **An error** names the wrong tool or field. Correct that one and run it again.
+- **An error**, or an answer with `failed`, is not data. It names the wrong tool or field, or says why the read failed. Correct the call and run it again.
 - For a long answer, return only the fields that you need. For several independent reads in one script, use the example for Pi in [client reads](references/client-reads.md#several-reads-in-pi).
 
-**If no Outeredge tool can be reached** (the search and the list show no name, or the call fails for the connection or the sign-in), say so in the first sentence, name the step that failed and say how to connect or sign in. Then stop. Give no prices, levels or other market figures, not even as an example or from memory. You may explain a method, without numbers.
+**If no Outeredge tool can be reached** (the client has no tool search and no script tool, neither shows a name, or the call fails for the connection or the sign-in), say so in the first sentence, name the step that failed and say how to connect or sign in. Then stop. Give no prices, levels or other market figures, not even as an example or from memory. You may explain a method, without numbers.
 
 ---
 

@@ -10,7 +10,7 @@ All notable changes to this project are documented here.
 - The Pi guide names the command that loads the skill: `/skill:outeredge`.
 - The skill no longer uses an internal service name for the news tools.
 - The connection guide no longer shows internal ticket numbers.
-- CI runs the new examples and finds internal names in the plugin.
+- CI runs the new examples and finds internal names in the plugin and in the connection guide.
 
 ## [1.1.2] — 2026-12-26 — z-score and ADR examples, corrections (PROGRAM-215)
 

@@ -527,6 +527,8 @@ test("the examples for clients that hide the tools use full names, the request o
   assert.deepEqual(await runScript(list, tools), ["mcp__outeredge__query_candles"])
   assert.deepEqual(await runScript(bars, tools), {data: 1})
   assert.deepEqual(calls.map(args => Object.keys(args)), [["request"]])
+  const refused = {mcp__outeredge__query_candles: async () => ({isError: true, structuredContent: {data: {error: "x"}}, content: ["x"]})}
+  assert.deepEqual(await runScript(bars, refused), {failed: ["x"]})
 })
 
 test("the Pi example keeps good reads and names the failed ones", async () => {

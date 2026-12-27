@@ -318,7 +318,7 @@ agy mcp add --type http -H "Authorization: Bearer $OUTEREDGE_MCP_TOKEN" outeredg
 
 Alternatively, merge [the Antigravity example](https://github.com/outeredge-sh/outeredge/blob/main/examples/mcp/antigravity.json) into Antigravity's MCP config.
 
-[//]: # (Plugin route left out on purpose: agy plugin install with a GitHub URL is untested with this repository's layout. Try it after the beta. PROGRAM-112 ruling.)
+[//]: # (Plugin route left out on purpose: agy plugin install with a GitHub URL is untested with this repository's layout. Try it after the beta.)
 
 Official documentation: [Google Antigravity: MCP](https://antigravity.google/docs/mcp)
 
@@ -469,7 +469,7 @@ The services publish some fields whose names overlap or whose conventions differ
 
 ### Market Data
 
-1. regime_label is a range rule (range/20d ADR <=0.75 / >1.25); hmm_state (older name: hmm_regime) is a separate 3-state HMM on daily Garman-Klass log volatility; they can disagree, so "Normal" with "Spike-Rising" is not a contradiction. Lean (MMD-6408) proves only the HMM relabel invariants, not that the labels are right.
+1. regime_label is a range rule (range/20d ADR <=0.75 / >1.25); hmm_state (older name: hmm_regime) is a separate 3-state HMM on daily Garman-Klass log volatility; they can disagree, so "Normal" with "Spike-Rising" is not a contradiction. A formal proof covers only the HMM relabel invariants, not that the labels are right.
 2. expansion_probability_pct = 100 x P(next trade date is not low_vol); in a high state it measures persistence, not the chance of a rise.
 3. "Compressed" exists in both vocabularies. Read fallback_reason before the label: a value there, for example insufficient_data with the label "Unknown", means that the model gave no state.
 4. Day definitions: hmm_state = exchange trade dates for current values since 2026-12-21, UTC days before (hmm_session_definition names the days of each value); regime_label/RV = exchange trade date; options = settlement trade date.
