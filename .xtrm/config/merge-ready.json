@@ -1,0 +1,8 @@
+{
+  "expectedSkips": {
+    "main": [
+      "Plugin & marketplace contract",
+      "lens"
+    ]
+  }
+}
