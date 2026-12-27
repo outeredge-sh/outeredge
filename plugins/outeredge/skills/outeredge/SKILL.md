@@ -18,7 +18,11 @@ Start the requested work immediately. Ask for the objective only if it is missin
 
 ## If the Outeredge tools are not in your tool list
 
-Some clients, for example Pi, do not list connected tools. They are still there, and a script can call them. Do these steps before you say that Outeredge is not available.
+Some clients do not list connected tools. The tools are still there. Do these steps before you say that Outeredge is not available.
+
+**If the client has a tool search** (for example `ToolSearch` in Claude Code), search for `outeredge`, load the tool that you need and call it as usual.
+
+**If tools are called from a script** (for example in Pi), do this:
 
 1. **Find the full names.** Use the client's script tool; in Pi it is `codemode`. This script returns the name of every Outeredge tool:
 
@@ -44,7 +48,7 @@ return r.structuredContent ?? r.content;
 - **An error** names the wrong tool or field. Correct that one and run it again.
 - For a long answer, return only the fields that you need. For several independent reads in one script, use the example for Pi in [client reads](references/client-reads.md#several-reads-in-pi).
 
-**If no Outeredge tool can be reached** (no name in the list, no script tool, or the call fails for the connection or the sign-in), say so in the first sentence, name the step that failed and say how to connect or sign in. Then stop. Give no prices, levels or other market figures, not even as an example or from memory. You may explain a method, without numbers.
+**If no Outeredge tool can be reached** (the search and the list show no name, or the call fails for the connection or the sign-in), say so in the first sentence, name the step that failed and say how to connect or sign in. Then stop. Give no prices, levels or other market figures, not even as an example or from memory. You may explain a method, without numbers.
 
 ---
 
