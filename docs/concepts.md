@@ -58,21 +58,23 @@ Use `query_volatility` (symbols/detail/regime operations) after price/profiles. 
 
 The Liquidity Composite Index (LCI) summarises market liquidity across three pillars.
 
-| Pillar | Weight | What it captures |
-|---|---:|---|
-| Fiscal | 40% | Treasury spending, taxes, TGA, fiscal impulse. |
-| Monetary | 35% | Fed balance sheet, net liquidity, reference rates. |
-| Plumbing | 25% | RRP/repo, dealers, settlement fails, market plumbing. |
+| Pillar | What it captures |
+|---|---|
+| Fiscal | Treasury spending, taxes, and the change in the Treasury cash balance. |
+| Monetary | Fed balance sheet, net liquidity, the reverse-repo balance, and SOFR against the rate on reserves. |
+| Plumbing | Repo that dealers take from the Fed, and Treasury settlement fails. |
 
 ### Interpretation
 
-| LCI | Regime | Read |
-|---|---|---|
-| > +1.5 | Very Loose | Abundant liquidity. |
-| +0.5 to +1.5 | Loose | Above-average support. |
-| -0.5 to +0.5 | Neutral | No strong impulse. |
-| -1.5 to -0.5 | Tight | Below-average; watch vol/credit. |
-| < -1.5 | Very Tight | Scarce liquidity; stress window. |
+| Regime | Read |
+|---|---|
+| Very Loose | Abundant liquidity. |
+| Loose | Above-average support. |
+| Neutral | No strong impulse. |
+| Tight | Below-average; watch vol/credit. |
+| Very Tight | Scarce liquidity; stress window. |
+
+The pillar weights and the boundaries between the labels are not published.
 
 ### How to use it
 

@@ -480,15 +480,15 @@ Use the news tools when the question is about live squawks, curated newsletters,
 
 ## LCI Interpretation
 
-| LCI | Regime | Read |
-|---|---|---|
-| > +1.5 | Very Loose | Abundant liquidity; risk assets structurally supported. |
-| +0.5 to +1.5 | Loose | Above-average liquidity. |
-| -0.5 to +0.5 | Neutral | No strong liquidity impulse. |
-| -1.5 to -0.5 | Tight | Below-average; watch credit/rates vol. |
-| < -1.5 | Very Tight | Scarce liquidity; systemic stress window. |
+| Regime | Read |
+|---|---|
+| Very Loose | Abundant liquidity. |
+| Loose | Above-average liquidity. |
+| Neutral | No strong liquidity impulse. |
+| Tight | Below-average; watch credit/rates vol. |
+| Very Tight | Scarce liquidity; systemic stress window. |
 
-Pillars: Fiscal, Monetary, Plumbing (pillar weights are not published). Always identify which pillar drives the change from the returned contributions.
+Pillars: Fiscal, Monetary, Plumbing (pillar weights and label boundaries are not published). Always identify which pillar drives the change from the returned contributions.
 
 ---
 
