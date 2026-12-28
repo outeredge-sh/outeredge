@@ -368,7 +368,7 @@ def compute(payload):
         warnings.append("the selected bars span more than one contract (%s), across a roll; the totals sum "
                         "across the roll, with a per-contract breakdown in result.contract_totals"
                         % ", ".join(contracts))
-    elif bars and any(b["contract"] is None for b in bars) and contracts:
+    elif bars and any(b["contract"] is None for b in bars):
         warnings.append("the contract month is not reported for every bar; whether the selection crosses a "
                         "roll cannot be verified")
 
@@ -406,6 +406,7 @@ def compute(payload):
             "totals": totals,
             "volume_weighted_price": _weighted_price(bars, total_volume),
             "across_roll": across_roll,
+            "roll_verified": all(bar["contract"] is not None for bar in bars),
             "includes_forming_bar": any(bar["forming"] for bar in bars),
             "per_bar": cumulative_rows,
         }
@@ -428,7 +429,7 @@ def exit_code(output):
         return 4
     whole = all(total["status"] == "ok" for total in result["totals"].values())
     clean = (whole and result["volume_weighted_price"]["status"] == "ok" and not output["excluded"]
-             and not result.get("includes_forming_bar"))
+             and result.get("roll_verified") and not result.get("includes_forming_bar"))
     return 0 if clean else 4
 
 

@@ -26,6 +26,25 @@ def bar(i, **kw):
 
 BARS = [bar(i) for i in range(12)]
 
+# Recorded served bars, ESH27 2026-12-28 01:00Z hour (read 2026-12-28T03:59Z): the twelve 5m bars
+# and the independently served 1h bar of the same hour, fields as served (no source_contract there).
+SERVED_5M_0100Z = [
+    {"timestamp": "2026-12-28T01:00:00+00:00", "volume": 1717, "bid_volume": 723, "ask_volume": 994, "delta": 271, "vwap": 7477.857309260337},
+    {"timestamp": "2026-12-28T01:05:00+00:00", "volume": 936, "bid_volume": 469, "ask_volume": 467, "delta": -2, "vwap": 7477.719551282052},
+    {"timestamp": "2026-12-28T01:10:00+00:00", "volume": 1001, "bid_volume": 500, "ask_volume": 501, "delta": 1, "vwap": 7475.428071928072},
+    {"timestamp": "2026-12-28T01:15:00+00:00", "volume": 1198, "bid_volume": 656, "ask_volume": 542, "delta": -114, "vwap": 7472.88418196995},
+    {"timestamp": "2026-12-28T01:20:00+00:00", "volume": 1016, "bid_volume": 520, "ask_volume": 496, "delta": -24, "vwap": 7470.326771653543},
+    {"timestamp": "2026-12-28T01:25:00+00:00", "volume": 1457, "bid_volume": 849, "ask_volume": 608, "delta": -241, "vwap": 7465.977865477008},
+    {"timestamp": "2026-12-28T01:30:00+00:00", "volume": 1048, "bid_volume": 557, "ask_volume": 491, "delta": -66, "vwap": 7465.476383587787},
+    {"timestamp": "2026-12-28T01:35:00+00:00", "volume": 838, "bid_volume": 481, "ask_volume": 357, "delta": -124, "vwap": 7464.603221957041},
+    {"timestamp": "2026-12-28T01:40:00+00:00", "volume": 1047, "bid_volume": 545, "ask_volume": 502, "delta": -43, "vwap": 7468.052053486151},
+    {"timestamp": "2026-12-28T01:45:00+00:00", "volume": 927, "bid_volume": 498, "ask_volume": 429, "delta": -69, "vwap": 7466.087108953614},
+    {"timestamp": "2026-12-28T01:50:00+00:00", "volume": 637, "bid_volume": 339, "ask_volume": 298, "delta": -41, "vwap": 7465.804945054945},
+    {"timestamp": "2026-12-28T01:55:00+00:00", "volume": 1160, "bid_volume": 485, "ask_volume": 675, "delta": 190, "vwap": 7468.185129310345},
+]
+SERVED_1H_0100Z = {"timestamp": "2026-12-28T01:00:00+00:00", "volume": 12982, "bid_volume": 6622,
+                   "ask_volume": 6360, "delta": -262, "vwap": 7470.336581420428}
+
 
 def hand_sum(rows, field):
     return sum(Decimal(str(row[field])) for row in rows)
@@ -50,15 +69,26 @@ class VolumeDeltaTest(unittest.TestCase):
             running += Decimal(str(row["delta"]))
             self.assertEqual(served["cumulative_delta"], format(running.normalize(), "f"))
         self.assertEqual(recipe.exit_code(out), 0)
+        self.assertTrue(out["result"]["roll_verified"])
         self.assertTrue(any("bundled and unbundled" in w for w in out["warnings"]))
 
-    def test_twelve_5m_bars_equal_the_1h_bar_of_the_same_hour(self):
-        hour = dict(BARS[0], timestamp=START.strftime("%Y-%m-%dT%H:%M:%SZ"), interval="1h",
-                    volume=int(hand_sum(BARS, "volume")), bid_volume=int(hand_sum(BARS, "bid_volume")),
-                    ask_volume=int(hand_sum(BARS, "ask_volume")), delta=int(hand_sum(BARS, "delta")))
-        small = recipe.compute({"rows": BARS, "symbol": "ESH27", "interval": "5m"})["result"]["totals"]
-        big = recipe.compute([hour])["result"]["totals"]
-        self.assertEqual({k: v["value"] for k, v in small.items()}, {k: v["value"] for k, v in big.items()})
+    def test_bars_without_any_contract_month_cannot_be_roll_checked(self):
+        rows = [dict(row, source_contract=None) for row in BARS[:2]]
+        out = recipe.compute(rows)
+        self.assertFalse(out["result"]["roll_verified"])
+        self.assertFalse(out["result"]["across_roll"])
+        self.assertTrue(any("cannot be verified" in w for w in out["warnings"]))
+        self.assertEqual(recipe.exit_code(out), 4)
+
+    def test_twelve_served_5m_bars_equal_the_served_1h_bar(self):
+        small = recipe.compute(SERVED_5M_0100Z)["result"]
+        big = recipe.compute([SERVED_1H_0100Z])["result"]
+        self.assertEqual({k: v["value"] for k, v in small["totals"].items()},
+                         {k: v["value"] for k, v in big["totals"].items()})
+        self.assertEqual({k: small["totals"][k]["value"] for k in small["totals"]},
+                         {"volume": "12982", "bid_volume": "6622", "ask_volume": "6360", "delta": "-262"})
+        self.assertEqual(small["volume_weighted_price"]["value"], "7470.336581")
+        self.assertEqual(big["volume_weighted_price"]["value"], "7470.336581")
 
     def test_last_n_and_time_range_select_the_same_way(self):
         by_n = recipe.compute({"rows": BARS, "n": 3})
