@@ -242,6 +242,7 @@ Before you calculate a figure yourself or write code for it, check this list. If
 |---|---|---|
 | The z-score of the latest daily close of a future or a stored spread | `templates/recipes/zscore/recipe.py` | `references/python-client.md` |
 | The size of a move over 1, 5 or 20 days in average daily ranges (ADR) | `templates/recipes/move-adr/recipe.py` | `references/python-client.md` |
+| Total volume, traded at bid or at ask, delta or cumulative delta over the last N bars or a time range | `templates/recipes/volume-delta/recipe.py` | `references/python-client.md` |
 | The SOFR minus IORB spread in bp | `templates/recipes/sofr-iorb/recipe.py` | `references/python-client.md` |
 | The rolling 5-minute correlation of ES and ZN | `templates/recipes/es-zn/recipe.py` | `references/python-client.md` |
 | Preferences and notes saved on the device | `scripts/workspace/workspace.py` | `references/workspace.md` |

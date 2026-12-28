@@ -15,4 +15,5 @@
 | What is in the news now? | `get_squawks` | `get_squawk_context` |
 | What have newsletters said about X? | `list_articles` | `get_article_bullets`, `get_article_detail` on selected IDs, `search_article_bullets` |
 | How far is a price from its average? Is this a big move? | A bundled recipe (`zscore`, `move-adr`): see [Python recipes](python-client.md) | `query_candles` or `query_rates` (history) for `zscore`, `query_volatility` (detail) for `move-adr` |
+| How much traded over the last N bars or a time range, at bid or at ask, and what was the delta? | A bundled recipe (`volume-delta`): see [Python recipes](python-client.md) | `query_candles` (bars) of the dated contract; continuous bars have no bid or ask volume |
 | Need a custom cross-service statistic? | Client Code Mode with bounded reads, parallel tool calls, or native multi-item reads on serial clients | Join compatible observations in the client |
