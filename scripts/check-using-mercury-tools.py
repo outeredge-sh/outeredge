@@ -152,6 +152,13 @@ NON_TOOL_TOKENS = frozenset(
         "alt_fit_gap_bp",
         "ca_bp",
         "forward_rate",
+        # query_fiscal household_cash operation and its output fields (not tools)
+        "household_cash",
+        "sum_12m_mm",
+        "sum_reason",
+        "month_reason",
+        "sign_reliable",
+        "yearly_change_mm",
         # concepts.md volatility output fields (not tools)
         "vol_regime",
         "vol_rv_annual",

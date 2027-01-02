@@ -190,7 +190,7 @@ Start with `discover_public_finance` (guide, catalogue, freshness, sources secti
 
 - Everything in one call: `query_public_finance_state` (snapshot operation).
 - LCI / Fed liquidity / reference rates / repo / RRP: `query_liquidity` with the `series` argument (`lci`, `fed_liquidity`, `reference_rates`, `repo`, `rrp`); operations `summary` (default), `latest`, `history`.
-- Fiscal pillar: `query_fiscal` operations `latest` (default), `daily`, `weekly`.
+- Fiscal pillar: `query_fiscal` operations `latest` (default), `daily`, `weekly`; monthly cash between persons and the federal government: `household_cash`.
 - Plumbing pillar (dealers, fails): `query_market_plumbing` operations `settlement_fails` (default), `primary_dealers`.
 - Debt stock and foreign demand: `query_treasury_debt` (default debt read; `tic_flows` operation).
 - Auctions, where served: `query_treasury_auctions` (results, calendar-proxy operations; confirm availability in the `discover_public_finance` catalogue).
@@ -214,7 +214,11 @@ For SOFR minus IORB, fetch SOFR_Rate from reference_rates and IORB_Rate from fed
 
 #### `query_fiscal`
 
-Daily and weekly Treasury fiscal flows: spending, taxes, net fiscal impulse, TGA balance, pressure/stance indices. Operations: `latest` (default daily row), `daily`, `weekly`.
+Daily and weekly Treasury fiscal flows: spending, taxes, net fiscal impulse, TGA balance, pressure/stance indices. Operations: `latest` (default daily row), `daily`, `weekly`, `household_cash`.
+
+`household_cash` returns one row per month, newest first: federal cash benefits and refunds minus taxes on persons, from the Monthly Treasury Statement, in USD millions. A positive amount means that persons received more than they paid, a negative amount that they paid more. `limit` counts months. A missing figure is null, and `month_reason` or `sum_reason` says why.
+
+Read the 12-month sum (`sum_12m_mm`). Single months are seasonal, so do not compare them. Say that the 12-month sum rose or fell over the year (`yearly_change_mm`) only where `sign_reliable` is true. The labels in the answer say what the figure includes, what it leaves out and how many payment dates each 12-month window holds. If the two counts differ, that shifts the yearly change, and `sign_reliable` does not allow for it.
 
 #### `query_market_plumbing`
 

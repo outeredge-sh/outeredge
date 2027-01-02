@@ -19,15 +19,15 @@ OAuth sign-in is the default in every client below; an API key is only a fallbac
 | [Claude Code](#claude-code) | `/plugin install outeredge --marketplace outeredge-sh/outeredge`, then `/mcp` → **Authenticate** | Turn on auto-update in `/plugin` → **Marketplaces**, or run `claude plugin update outeredge@outeredge` | Verified (plugin 1.0.1) | 2026-12-23 |
 | [Codex app](#codex-app) | Outeredge plugin from the `outeredge-sh/outeredge` marketplace, then **Authenticate** | `codex plugin marketplace upgrade outeredge` | Verified (Codex app) | 2026-12-19 |
 | [Codex CLI](#codex-cli) | `codex plugin marketplace add outeredge-sh/outeredge`, `codex plugin add outeredge@outeredge`, `codex mcp login outeredge` | `codex plugin marketplace upgrade outeredge` | Verified (Codex CLI) | 2026-12-23 |
-| [Hermes Agent](#hermes-agent) | `hermes mcp add outeredge --url https://mcp.outeredge.sh/mcp --auth oauth`, then sign in; skill: [generic route](#add-the-skill) | Skill: `DISABLE_TELEMETRY=1 npx skills update` | Verified (Hermes v1.0.7, MCP only) | 2026-12-19 |
+| [Hermes Agent](#hermes-agent) | `hermes mcp add outeredge --url https://mcp.outeredge.sh/mcp --auth oauth`, then sign in; skill: [generic route](#add-the-skill) | Skill: `npx skills update` | Verified (Hermes v1.0.7, MCP only) | 2026-12-19 |
 | [GitHub Copilot CLI](#github-copilot-cli) | `copilot plugin marketplace add outeredge-sh/outeredge`, then `copilot plugin install outeredge@outeredge` | `copilot plugin update outeredge` | Supported by the client, not yet verified with Outeredge | Not yet |
 | [VS Code (Copilot)](#vscode-copilot) | Open `vscode://chat-plugin/install?source=outeredge-sh%2Fouteredge&plugin=outeredge`, then **Authenticate** on the server | **Chat: Update Plugins** | Verified (VS Code with Copilot) | 2026-12-23 |
-| [Grok Build](#grok-build) | Add the URL under **Customize** (Agents Window) or in `~/.grok/config.toml`; skill: [generic route](#add-the-skill) | Skill: `DISABLE_TELEMETRY=1 npx skills update` | Supported by the client, not yet verified with Outeredge | Not yet |
+| [Grok Build](#grok-build) | Add the URL under **Customize** (Agents Window) or in `~/.grok/config.toml`; skill: [generic route](#add-the-skill) | Skill: `npx skills update` | Supported by the client, not yet verified with Outeredge | Not yet |
 | [Grok web](#grok-web) | **grok.com → Connect apps → Add a custom connector**, name **Outeredge** and the URL, then sign in | Hosted, nothing to update | Verified (grok.com, hosted) | 2026-12-21 |
-| [Antigravity CLI](#antigravity-cli) | `agy mcp add --type http outeredge https://mcp.outeredge.sh/mcp`, then `/mcp` → **Authenticate**; skill: [generic route](#add-the-skill) | Skill: `DISABLE_TELEMETRY=1 npx skills update` | Supported by the client, not yet verified with Outeredge | Not yet |
-| [OpenCode](#opencode) | Add the URL as a `remote` MCP server, then `opencode mcp auth outeredge`; skill: [generic route](#add-the-skill) | Skill: `DISABLE_TELEMETRY=1 npx skills update` | Verified (OpenCode CLI 1.19.6, MCP only) | 2026-12-20 |
+| [Antigravity CLI](#antigravity-cli) | `agy mcp add --type http outeredge https://mcp.outeredge.sh/mcp`, then `/mcp` → **Authenticate**; skill: [generic route](#add-the-skill) | Skill: `npx skills update` | Supported by the client, not yet verified with Outeredge | Not yet |
+| [OpenCode](#opencode) | Add the URL as a `remote` MCP server, then `opencode mcp auth outeredge`; skill: [generic route](#add-the-skill) | Skill: `npx skills update` | Verified (OpenCode CLI 1.19.6, MCP only) | 2026-12-20 |
 | [OpenClaw](#openclaw) | `openclaw plugins install outeredge --marketplace outeredge-sh/outeredge`, then `openclaw mcp login outeredge` | Stop the Gateway, `openclaw plugins update outeredge`, start it again | Supported by the client, not yet verified with Outeredge | Not yet |
-| [Any other agent](#other-mcp-clients) (Devin, Kiro, OpenHands, Amp, …) | Add the URL as a remote MCP server and sign in; skill: [generic route](#add-the-skill) | Skill: `DISABLE_TELEMETRY=1 npx skills update` | Depends on the client | Not yet |
+| [Any other agent](#other-mcp-clients) (Devin, Kiro, OpenHands, Amp, …) | Add the URL as a remote MCP server and sign in; skill: [generic route](#add-the-skill) | Skill: `npx skills update` | Depends on the client | Not yet |
 
 [//]: # (END CLIENT-TABLE)
 
@@ -43,7 +43,7 @@ ChatGPT on the web installs plugins from a ZIP file. The Outeredge plugin brings
 4. In a chat, select the plugin and run the [connection check](#check-the-connection) prompt. **Expected:** the response lists one Outeredge market-data domain from `discover_market_data`, and the tool call is from Outeredge.
 5. To update, download the ZIP again (step 1) and choose **Upload new version** on the plugin's details. **Expected:** the plugin shows the new version.
 
-**Skill/plugin route:** the plugin ZIP (steps 1 and 2) includes the skill. In a local agent that supports skills, install the Outeredge skill with `DISABLE_TELEMETRY=1 npx skills add outeredge-sh/outeredge --skill outeredge`.
+**Skill/plugin route:** the plugin ZIP (steps 1 and 2) includes the skill. In a local agent that supports skills, install the Outeredge skill with `npx skills add outeredge-sh/outeredge --skill outeredge`.
 
 ### Fallback: connector without the plugin (ChatGPT)
 
@@ -165,7 +165,7 @@ Official documentation: [OpenAI: Model Context Protocol — Codex CLI](https://l
 3. Start a new chat, or run `/reload mcp`. **Expected:** Hermes loads the Outeredge server into the session.
 4. Run the [connection check](#check-the-connection) prompt. **Expected:** the response lists one Outeredge market-data domain from `discover_market_data`.
 
-**Skill/plugin route:** no plugin format; install the Outeredge skill with `DISABLE_TELEMETRY=1 npx skills add outeredge-sh/outeredge --skill outeredge -a hermes-agent`, or use [Add the skill](#add-the-skill) without `-a`.
+**Skill/plugin route:** no plugin format; install the Outeredge skill with `npx skills add outeredge-sh/outeredge --skill outeredge -a hermes-agent`, or use [Add the skill](#add-the-skill) without `-a`.
 
 ### Fallback: API key (Hermes Agent)
 
@@ -225,7 +225,7 @@ Grok Build supports remote Streamable HTTP. The Terminal UI and the Agents Windo
 4. In the Agents Window, open **Customize**, add an MCP server with URL `https://mcp.outeredge.sh/mcp` (or add it to `~/.cursor/mcp.json` for all projects, or `.cursor/mcp.json` for one, using [the JSON example](https://github.com/outeredge-sh/outeredge/blob/main/examples/mcp/grok-build.json)), and complete the OAuth sign-in. **Expected:** the Outeredge server appears in Customize and connects. The Agents Window format is documented on the [Agents Window MCP page](https://docs.grok.com/build/agents-window/mcp).
 5. Run the [connection check](#check-the-connection) prompt. **Expected:** the response lists one Outeredge market-data domain from `discover_market_data`.
 
-**Skill/plugin route:** install the Outeredge skill with `DISABLE_TELEMETRY=1 npx skills add outeredge-sh/outeredge --skill outeredge`. Grok Build also has plugins (the **Marketplace** tab under `/plugins`, or a `[[marketplace.sources]]` entry in `~/.grok/config.toml`) and reads Claude Code marketplaces; the Outeredge plugin route there is not yet tested.
+**Skill/plugin route:** install the Outeredge skill with `npx skills add outeredge-sh/outeredge --skill outeredge`. Grok Build also has plugins (the **Marketplace** tab under `/plugins`, or a `[[marketplace.sources]]` entry in `~/.grok/config.toml`) and reads Claude Code marketplaces; the Outeredge plugin route there is not yet tested.
 
 ### Fallback: API key (Grok Build)
 
@@ -247,7 +247,7 @@ Grok web connects through a custom MCP connector on `grok.com` with OAuth as the
 
 On Grok Business and Enterprise plans, a team admin first adds the connector in the xAI console (**Grok Business → Connectors → + Add Connector → Other**, with the server URL); members then connect their own accounts.
 
-**Skill/plugin route:** no plugin format; the Grok web connector is the connection. In a local agent that supports skills, install the Outeredge skill with `DISABLE_TELEMETRY=1 npx skills add outeredge-sh/outeredge --skill outeredge`.
+**Skill/plugin route:** no plugin format; the Grok web connector is the connection. In a local agent that supports skills, install the Outeredge skill with `npx skills add outeredge-sh/outeredge --skill outeredge`.
 
 ### Fallback: API key (Grok web)
 
@@ -268,7 +268,7 @@ Antigravity CLI (`agy`) replaces Gemini CLI. Google stopped serving Gemini CLI t
 
 In the Antigravity app, the same server is added under **Plugins → Installed → MCP Servers → Add MCP Server (+) → + Custom**: enter the **Server URL**, click **Continue**, then **Add**, and **Authenticate** when asked.
 
-**Skill/plugin route:** install the Outeredge skill with `DISABLE_TELEMETRY=1 npx skills add outeredge-sh/outeredge --skill outeredge` (the CLI detects your agents). If you used Gemini CLI before, `agy plugin import gemini` brings your Gemini CLI extensions over.
+**Skill/plugin route:** install the Outeredge skill with `npx skills add outeredge-sh/outeredge --skill outeredge` (the CLI detects your agents). If you used Gemini CLI before, `agy plugin import gemini` brings your Gemini CLI extensions over.
 
 ### Fallback: API key (Antigravity CLI)
 
@@ -293,7 +293,7 @@ Official documentation: [Google Antigravity: MCP](https://antigravity.google/doc
 3. Run `opencode mcp auth outeredge` (or open OpenCode, run `/mcps`, select **outeredge**, and sign in) and complete the Outeredge sign-in in the browser. **Expected:** the list shows `outeredge` as connected.
 4. Run the [connection check](#check-the-connection) prompt in OpenCode. **Expected:** the response lists one Outeredge market-data domain from `discover_market_data`.
 
-**Skill/plugin route:** no Outeredge plugin for OpenCode; install the Outeredge skill with `DISABLE_TELEMETRY=1 npx skills add outeredge-sh/outeredge --skill outeredge`.
+**Skill/plugin route:** no Outeredge plugin for OpenCode; install the Outeredge skill with `npx skills add outeredge-sh/outeredge --skill outeredge`.
 
 ### Fallback: API key (OpenCode)
 
@@ -346,7 +346,7 @@ Official documentation: [OpenClaw: MCP](https://docs.openclaw.ai/tools/mcp)
 3. Run `pi mcp list`. **Expected:** `outeredge` is listed with its tools and no errors.
 4. Run the [connection check](#check-the-connection) prompt in a Pi session. **Expected:** the response lists one Outeredge market-data domain from `discover_market_data`.
 
-**Skill/plugin route:** no plugin format; install the Outeredge skill with `DISABLE_TELEMETRY=1 npx skills add outeredge-sh/outeredge --skill outeredge`.
+**Skill/plugin route:** no plugin format; install the Outeredge skill with `npx skills add outeredge-sh/outeredge --skill outeredge`.
 
 **Load the skill:** start your request with `/skill:outeredge`, for example `/skill:outeredge How stretched is the Nasdaq against its 20-day average?`. Without the command the model decides whether it reads the skill, and small models often do not.
 
@@ -381,7 +381,7 @@ Use **remote Streamable HTTP** with the URL only, and sign in with OAuth when th
 2. Start the OAuth sign-in when the client asks (or run the client's MCP sign-in command), and approve the Outeredge sign-in in the browser. **Expected:** the client stores the OAuth token and shows `outeredge` as connected.
 3. Run the [connection check](#check-the-connection) prompt. **Expected:** the response lists one Outeredge market-data domain from `discover_market_data`.
 
-**Skill/plugin route:** no plugin format; install the Outeredge skill with `DISABLE_TELEMETRY=1 npx skills add outeredge-sh/outeredge --skill outeredge`.
+**Skill/plugin route:** no plugin format; install the Outeredge skill with `npx skills add outeredge-sh/outeredge --skill outeredge`.
 
 **Goose:** this route works in Goose 1.64 (standalone): OAuth sign-in with dynamic client registration, reads, and token renewal in a new process after the token expired (2026-12-20, operator report).
 
@@ -390,10 +390,10 @@ Use **remote Streamable HTTP** with the URL only, and sign in with OAuth when th
 The Outeredge skill helps your agent choose the right Outeredge tools. It is optional and grants no data access. For an agent without an Outeredge plugin, install it from this repository with the [skills CLI](https://skills.sh/docs/cli) (needs Node.js):
 
 ```sh
-DISABLE_TELEMETRY=1 npx skills add outeredge-sh/outeredge --skill outeredge -g
+npx skills add outeredge-sh/outeredge --skill outeredge -g
 ```
 
-`-g` installs it for your user in every project; leave it out to install it in the current project only. The CLI finds your agents, or name one with `-a`, for example `-a claude-code`. Updates are not automatic: run `DISABLE_TELEMETRY=1 npx skills update` to get the latest version. `DISABLE_TELEMETRY=1` stops the CLI from reporting the install to skills.sh.
+`-g` installs it for your user in every project; leave it out to install it in the current project only. The CLI finds your agents, or name one with `-a`, for example `-a claude-code`. Updates are not automatic: run `npx skills update` to get the latest version. The skills CLI sends skills.sh an anonymous report of the install: the skill name, the skill files and the time. To send none, put `DISABLE_TELEMETRY=1` in front of the command.
 
 ### Fallback: API key (Other MCP clients)
 

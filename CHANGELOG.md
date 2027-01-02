@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## [1.1.5] — 2027-01-02 — Household cash, volume and delta, install command (OUTEREDGE-11, OUTEREDGE-15, OUTEREDGE-16)
+
+- `query_fiscal` has a new operation, `household_cash`: federal cash benefits and refunds minus taxes on persons, by month, in USD millions. `SKILL.md`, `docs/tool-reference.md` and `docs/workflows.md` say how to read it: the 12-month sum, and a yearly change only where `sign_reliable` is true. The labels in the answer say what the figure includes and leaves out.
+- New offline recipe `volume-delta` (Python, standard library only): total volume, volume at bid, volume at ask, delta, cumulative delta per bar and the volume-weighted price, over the last N bars or a time range. It names what it leaves out or flags: a forming or provisional bar, a missing field, a selection shorter than N, a roll and a continuous symbol. Intraday volume mixes bundled and unbundled trades, and the result says so.
+- The install and update commands no longer set `DISABLE_TELEMETRY=1`. The skills CLI sends skills.sh an anonymous report of the install: the skill name, the skill files and the time. To send none, put `DISABLE_TELEMETRY=1` in front of the command.
+
 ## [1.1.4] — 2026-12-27 — Liquidity index and Public Finance notes (OUTEREDGE-12)
 
 - `SKILL.md` and `docs/concepts.md` explain the five labels of the liquidity index in words. The tool returns the label with the reading.
