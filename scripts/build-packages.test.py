@@ -270,7 +270,7 @@ class BuildPackagesTest(unittest.TestCase):
         self.assertFails(self.run_script("--check"), "must be a **Status:** line")
 
     def test_guide_missing_skill_route_fails(self):
-        self.edit(GUIDE, "**Skill/plugin route:** no plugin format; install the Outeredge skill with `DISABLE_TELEMETRY=1 npx skills add outeredge-sh/outeredge --skill outeredge`.\n", "")
+        self.edit(GUIDE, "**Skill/plugin route:** no plugin format; install the Outeredge skill with `npx skills add outeredge-sh/outeredge --skill outeredge`.\n", "")
         self.assertFails(self.run_script("--check"), "missing **Skill/plugin route:**")
 
     def test_guide_duplicate_heading_slug_fails(self):

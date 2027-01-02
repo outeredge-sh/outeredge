@@ -257,7 +257,7 @@ Use it when the user asks about liquidity conditions, LCI, Treasury General Acco
 
 1. Pull `query_public_finance_state` for broad PubFinance context.
 2. Pull `query_liquidity` (series `lci`) for current LCI, regime, percentile, and pillar breakdown.
-3. Drill fiscal if needed: `query_fiscal` (daily, weekly operations).
+3. Drill fiscal if needed: `query_fiscal` (daily, weekly operations). For the monthly cash between persons and the federal government, use operation `household_cash`: read `sum_12m_mm`, not single months; say that the 12-month sum rose or fell over the year (`yearly_change_mm`) only where `sign_reliable` is true. The labels in the answer say what the figure includes and leaves out and how many payment dates each 12-month window holds.
 4. Drill monetary if needed: `query_liquidity` series `fed_liquidity`, `reference_rates`, `repo`, `rrp`.
 5. Drill plumbing if needed: `query_market_plumbing` (primary_dealers, settlement_fails operations).
 6. For foreign demand/debt: `query_treasury_debt` (tic_flows operation; default debt read). Auctions, where served: `query_treasury_auctions`.

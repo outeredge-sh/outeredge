@@ -8,6 +8,7 @@
 {"tool": "query_correlations", "reject": {"request": {"operation": "matrix", "symbols": ["ESc1", "ZNc1"], "universe": "core"}}, "accept": {"request": {"operation": "matrix", "symbols": ["ESc1", "ZNc1"]}}}
 {"tool": "query_liquidity", "reject": {"request": {"series": "rrp"}}, "accept": {"request": {"operation": "latest", "series": "rrp"}}}
 {"tool": "query_fiscal", "reject": {"request": {"operation": "latest", "limit": 1}}, "accept": {"request": {"operation": "latest"}}}
+{"tool": "query_fiscal", "reject": {"request": {"operation": "household_cash", "limit": 366}}, "accept": {"request": {"operation": "household_cash", "limit": 12}}}
 {"tool": "query_treasury_debt", "reject": {"request": {"operation": "debt", "fields": ["total_foreign_inflows_b"]}}, "accept": {"request": {"operation": "tic_flows", "fields": ["total_foreign_inflows_b"]}}}
 {"tool": "query_treasury_auctions", "reject": {"request": {"operation": "calendar-proxy", "series": "tips"}}, "accept": {"request": {"operation": "results", "series": "tips"}}}
 {"tool": "list_articles", "reject": {"format": "csv"}, "accept": {"format": "json"}}

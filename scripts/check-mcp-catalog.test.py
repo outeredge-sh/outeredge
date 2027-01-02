@@ -37,7 +37,7 @@ class CatalogTest(unittest.TestCase):
                 self.assertEqual(result.returncode, int(bool(expected)), result.stderr)
                 report = json.loads(result.stdout)
                 self.assertEqual(report["failures"], expected)
-                self.assertEqual(report["pairs"], 17)
+                self.assertEqual(report["pairs"], 18)
                 self.assertEqual(report["examples"], 1)
                 self.assertEqual(report["historical"], 1)
 

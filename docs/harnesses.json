@@ -74,7 +74,7 @@
     {
       "client": "[Hermes Agent](#hermes-agent)",
       "install": "`hermes mcp add outeredge --url https://mcp.outeredge.sh/mcp --auth oauth`, then sign in; skill: [generic route](#add-the-skill)",
-      "update": "Skill: `DISABLE_TELEMETRY=1 npx skills update`",
+      "update": "Skill: `npx skills update`",
       "oauth": "verified",
       "verified": {
         "date": "2026-12-19",
@@ -111,7 +111,7 @@
     {
       "client": "[Grok Build](#grok-build)",
       "install": "Add the URL under **Customize** (Agents Window) or in `~/.grok/config.toml`; skill: [generic route](#add-the-skill)",
-      "update": "Skill: `DISABLE_TELEMETRY=1 npx skills update`",
+      "update": "Skill: `npx skills update`",
       "oauth": "documented",
       "anchor": "#grok-build",
       "official_link": "https://docs.grok.com/build/features/mcp-servers",
@@ -134,7 +134,7 @@
     {
       "client": "[Antigravity CLI](#antigravity-cli)",
       "install": "`agy mcp add --type http outeredge https://mcp.outeredge.sh/mcp`, then `/mcp` → **Authenticate**; skill: [generic route](#add-the-skill)",
-      "update": "Skill: `DISABLE_TELEMETRY=1 npx skills update`",
+      "update": "Skill: `npx skills update`",
       "oauth": "documented",
       "anchor": "#antigravity-cli",
       "official_link": "https://antigravity.google/docs/mcp",
@@ -143,7 +143,7 @@
     {
       "client": "[OpenCode](#opencode)",
       "install": "Add the URL as a `remote` MCP server, then `opencode mcp auth outeredge`; skill: [generic route](#add-the-skill)",
-      "update": "Skill: `DISABLE_TELEMETRY=1 npx skills update`",
+      "update": "Skill: `npx skills update`",
       "oauth": "verified",
       "anchor": "#opencode",
       "official_link": "https://opencode.ai/docs/mcp-servers/",
@@ -170,13 +170,13 @@
       "route": "skills.sh",
       "in_table": false,
       "install": "`pi mcp add outeredge --url https://mcp.outeredge.sh/mcp`, then `pi mcp login outeredge`; skill: [generic route](#add-the-skill)",
-      "update": "Skill: `DISABLE_TELEMETRY=1 npx skills update`",
+      "update": "Skill: `npx skills update`",
       "oauth": "documented"
     },
     {
       "client": "[Any other agent](#other-mcp-clients) (Devin, Kiro, OpenHands, Amp, …)",
       "install": "Add the URL as a remote MCP server and sign in; skill: [generic route](#add-the-skill)",
-      "update": "Skill: `DISABLE_TELEMETRY=1 npx skills update`",
+      "update": "Skill: `npx skills update`",
       "oauth": "varies",
       "anchor": "#other-mcp-clients",
       "official_link": "https://modelcontextprotocol.io/docs/develop/connect-remote-servers",

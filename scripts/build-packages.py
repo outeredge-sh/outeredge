@@ -25,7 +25,7 @@ GUIDE = root / "docs/connect-a-client.md"
 # validator rejects raw HTML (ERR_RAW_HTML). They render as nothing on GitHub and in the docs site.
 TABLE_START = "[//]: # (BEGIN CLIENT-TABLE, generated from docs/harnesses.json by scripts/build-packages.py)\n"
 TABLE_END = "[//]: # (END CLIENT-TABLE)"
-SKILL_ONE_LINER = "DISABLE_TELEMETRY=1 npx skills add outeredge-sh/outeredge --skill outeredge"
+SKILL_ONE_LINER = "npx skills add outeredge-sh/outeredge --skill outeredge"
 PLACEHOLDER = re.compile(r"\b(n/?a|not recorded|unknown|unrecorded|tbd|todo|none)\b|^\W*$", re.I)
 OAUTH = {
     "verified": "Verified",
