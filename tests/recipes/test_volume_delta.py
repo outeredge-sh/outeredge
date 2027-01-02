@@ -227,6 +227,60 @@ class VolumeDeltaTest(unittest.TestCase):
             with self.assertRaises(recipe.InputError):
                 recipe.compute(payload)
 
+    def test_a_mixed_roll_with_an_unreported_contract_is_reported_not_crashed(self):
+        rows = BARS[:2] + [dict(BARS[2], source_contract=None), dict(BARS[3], source_contract="ESM27")]
+        out = recipe.compute(rows)
+        self.assertEqual(sorted(out["result"]["contract_totals"]), ["ESH27", "ESM27", "not reported"])
+        self.assertEqual(out["result"]["contract_totals"]["not reported"]["volume"]["value"], "120")
+        self.assertTrue(any("cannot be verified" in w for w in out["warnings"]))
+        self.assertEqual(recipe.exit_code(out), 4)
+
+    def test_n_larger_than_the_bars_is_short_and_not_clean(self):
+        out = recipe.compute({"rows": BARS[:5], "n": 12})
+        self.assertEqual(out["result"]["short_of_n"], {"asked": 12, "found": 5})
+        self.assertTrue(any("asked for 12 bars, found 5" in w for w in out["warnings"]))
+        self.assertEqual(recipe.exit_code(out), 4)
+
+    def test_a_mixed_vwap_selection_uses_one_method_for_every_bar(self):
+        out = recipe.compute([dict(BARS[0], vwap=None), BARS[1]])
+        price = out["result"]["volume_weighted_price"]
+        self.assertEqual((price["source"], price["value"]), ("typical_price", "6900.666667"))
+
+    def test_a_missing_volume_stays_in_the_window_and_the_total_is_not_available(self):
+        rows = [dict(BARS[0]), dict(BARS[1], volume=None), dict(BARS[2])]
+        out = recipe.compute({"rows": rows, "n": 2})
+        self.assertEqual([row["ts"] for row in out["result"]["per_bar"]],
+                         [BARS[1]["timestamp"], BARS[2]["timestamp"]])
+        self.assertEqual(out["result"]["totals"]["volume"]["status"], "not available")
+        self.assertEqual(out["result"]["volume_weighted_price"]["status"], "not available")
+        self.assertEqual(out["excluded"], [])
+        self.assertTrue(any("volume is missing on 1 of 2" in w for w in out["warnings"]))
+        self.assertEqual(recipe.exit_code(out), 4)
+
+    def test_a_provisional_bar_is_kept_and_flagged(self):
+        out = recipe.compute(BARS + [bar(12, readiness="provisional")])
+        self.assertEqual(out["result"]["bars"], 13)
+        self.assertTrue(out["result"]["includes_provisional_bar"])
+        self.assertTrue(any("provisional bars are included" in w for w in out["warnings"]))
+        self.assertEqual(recipe.exit_code(out), 4)
+
+    def test_continuous_bars_are_said_to_be_back_adjusted(self):
+        out = recipe.compute([dict(row, symbol="ESc1") for row in BARS[:2]])
+        self.assertTrue(any("back-adjusted" in w for w in out["warnings"]))
+
+    def test_the_bundled_warning_is_for_intraday_bars_only(self):
+        daily = recipe.compute({"rows": [dict(row, interval="1d") for row in BARS[:2]], "interval": "1d"})
+        self.assertFalse(any("bundled" in w for w in daily["warnings"]))
+        intraday = recipe.compute({"rows": BARS[:2], "interval": "5m"})
+        self.assertTrue(any("bundled" in w for w in intraday["warnings"]))
+
+    def test_as_of_takes_the_interval_from_the_rows_or_is_refused(self):
+        out = recipe.compute({"rows": BARS, "as_of": "2026-12-28T15:27:00Z"})
+        self.assertEqual(out["result"]["bars"], 11)
+        self.assertEqual(out["excluded"][0]["reason"], "bar_not_complete")
+        with self.assertRaises(recipe.InputError):
+            recipe.compute({"rows": [BARS[0], dict(BARS[1], interval="1h")], "as_of": "2026-12-28T15:27:00Z"})
+
     def test_cli(self):
         done = run_cli("volume-delta", list(reversed(BARS)))
         self.assertEqual((done.returncode, done.stderr), (0, ""))

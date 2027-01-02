@@ -393,7 +393,7 @@ SOFR in fed_liquidity can be forward-filled. Check as_of.SOFR_Rate and stale aga
 
 Drill down only where needed (operations/series as served — confirm via `discover_public_finance` catalogue):
 
-- Fiscal: `query_fiscal` (daily, weekly operations; `household_cash` for the monthly cash between persons and the federal government: USD millions, positive when persons received more than they paid; read `sum_12m_mm`, not single months; say that the 12-month sum rose or fell over the year only where `sign_reliable` is true). The labels in the answer say what the figure includes and leaves out and how many payment dates each 12-month window holds; if the two counts differ, that shifts the yearly change, and `sign_reliable` does not allow for it.)
+- Fiscal: `query_fiscal` (daily, weekly operations; `household_cash` for the monthly cash between persons and the federal government: USD millions, positive when persons received more than they paid; read `sum_12m_mm`, not single months; say that the 12-month sum rose or fell over the year only where `sign_reliable` is true. The labels in the answer say what the figure includes and leaves out and how many payment dates each 12-month window holds; if the two counts differ, that shifts the yearly change, and `sign_reliable` does not allow for it).
 - Monetary/Fed: `query_liquidity` series `fed_liquidity`, `reference_rates`, `repo`, `rrp`.
 - Plumbing: `query_market_plumbing` (primary_dealers, settlement_fails operations).
 - Foreign demand/debt stock: `query_treasury_debt` (tic_flows operation; default debt read).

@@ -51,14 +51,23 @@ PARAMS = {
                    "after as_of) is excluded by default and totals cover closed bars only; with "
                    "include_forming it is kept, flagged in the result with a warning, because its volume "
                    "is partial and growing",
+    "provisional_bar": "a bar with readiness provisional stays in the totals and is flagged in the result with "
+                       "a warning: late data may still revise it",
     "missing_fields": "a total is not available when its field is missing or invalid on any selected bar; "
                       "nothing is zero-filled",
-    "continuous_symbol": "a c1 symbol has no bid or ask volume in the served bars (null by design, never "
+    "continuous_symbol": "continuous bars are back-adjusted, so their volume-weighted price is not a traded "
+                         "price; volume totals are not affected. A c1 symbol has no bid or ask volume in the served bars (null by design, never "
                          "zero); when freshness.live_contract or continuation.active_contract is given it is "
                          "reported as the active contract, and dated bars should be read instead",
     "pages": "envelopes are merged in the order given and identical duplicates dropped; a trailing cursor "
              "means more pages exist than were given",
     "roll": "bars from more than one source_contract are summed only with a per-contract breakdown and a warning",
+    "short_selection": "when fewer bars exist than n, the totals cover the bars found, result.short_of_n gives the "
+                       "number asked and found, and the exit code is 4",
+    "as_of": "needs the bar interval, taken from the options or from the rows; refused when the rows carry no "
+             "single known interval",
+    "intraday_volume": "intraday volume (engine_bar_sum) mixes bundled and unbundled trades; the warning is given "
+                       "for intraday bars only, and daily bars carry none",
 }
 _NUMBER = re.compile(r"[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?")
 _TS = re.compile(r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d+)?(?:Z|\+00:00)")
@@ -222,9 +231,7 @@ def _check(row, index, meta, as_of, duration, include_forming):
     if forming and not include_forming:
         return None, excluded("bar_not_complete", moment)
     volume = _num(row.get("volume"), _VOLUME_LIMIT)
-    if volume is None:
-        return None, excluded("missing_volume", moment)
-    if volume < 0:
+    if volume is not None and volume < 0:
         return None, excluded("invalid_volume", moment)
 
     def optional(name, limit, allow_negative):
@@ -243,6 +250,7 @@ def _check(row, index, meta, as_of, duration, include_forming):
         "close": optional("close", _PRICE_LIMIT, True),
         "contract": _text(row, "source_contract", "contract"),
         "forming": forming,
+        "provisional": isinstance(readiness, str) and readiness.lower() == "provisional",
     }
     return bar, None
 
@@ -265,13 +273,18 @@ def _subtotals(bars):
     by_contract = {}
     for bar in bars:
         by_contract.setdefault(bar["contract"], []).append(bar)
-    return {contract: {field: _total(group, field)
-                       for field in ("volume", "bid_volume", "ask_volume", "delta")}
-            for contract, group in sorted(by_contract.items())}
+    def label(contract):
+        return "not reported" if contract is None else contract
+    return {label(contract): {field: _total(group, field)
+                              for field in ("volume", "bid_volume", "ask_volume", "delta")}
+            for contract, group in sorted(by_contract.items(), key=lambda item: label(item[0]))}
 
 
 def _weighted_price(bars, total_volume):
     """Volume-weighted price from served vwap, else from the typical price."""
+    if total_volume is None:
+        return {"status": "not available", "reason": "missing_volume"}
+
     def weighted(price_of, source):
         if total_volume == 0:
             return {"status": "not available", "reason": "zero_volume"}
@@ -291,6 +304,13 @@ def compute(payload):
     rows, meta, page_count, trailing = _collect(payload)
     n, start, end, as_of, include_forming = _selection(meta)
     interval = meta.get("interval") if isinstance(meta.get("interval"), str) else None
+    if as_of is not None and interval is None:
+        served = {row.get("interval") for row in rows if isinstance(row, dict) and isinstance(row.get("interval"), str)}
+        if len(served) != 1:
+            raise InputError("as_of needs the bar interval: give interval in the options or in every row")
+        interval = served.pop()
+    if as_of is not None and interval not in INTERVAL_SECONDS:
+        raise InputError("as_of needs a known bar interval (1m to 1d)")
     duration = timedelta(seconds=INTERVAL_SECONDS[interval]) if interval in INTERVAL_SECONDS else None
 
     excluded, usable = [], []
@@ -322,6 +342,7 @@ def compute(payload):
         bars = [b for b in bars if b["ts"] >= start]
     if end is not None:
         bars = [b for b in bars if b["ts"] < end]
+    found = len(bars)
     if n is not None:
         bars = bars[-n:] if len(bars) > n else bars
 
@@ -334,7 +355,7 @@ def compute(payload):
             return moment is None or (low <= moment and (end is None or moment < end))
         excluded = [entry for entry in excluded if _inside(entry)]
 
-    warnings = ["intraday volume mixes bundled and unbundled trades; bid, ask and delta splits carry that mix"]
+    warnings = []
     if any(entry["reason"] == "bar_not_complete" for entry in excluded):
         warnings.append("the forming bar is excluded; totals cover closed bars only")
     if any(bar["forming"] for bar in bars):
@@ -368,9 +389,22 @@ def compute(payload):
         warnings.append("the selected bars span more than one contract (%s), across a roll; the totals sum "
                         "across the roll, with a per-contract breakdown in result.contract_totals"
                         % ", ".join(contracts))
-    elif bars and any(b["contract"] is None for b in bars):
+    if bars and any(b["contract"] is None for b in bars):
         warnings.append("the contract month is not reported for every bar; whether the selection crosses a "
                         "roll cannot be verified")
+
+    effective = interval or (bars[0]["interval"] if bars and len({b["interval"] for b in bars}) == 1 else None)
+    if effective != "1d":
+        warnings.append("intraday volume (engine_bar_sum) mixes bundled and unbundled trades; bid, ask and delta "
+                        "splits carry that mix")
+    if continuous:
+        warnings.append("continuous bars are back-adjusted; the volume-weighted price is not a traded price, and "
+                        "volume totals are not affected")
+    if any(bar["provisional"] for bar in bars):
+        warnings.append("provisional bars are included: late data may still revise them, so the totals that "
+                        "cover them may move")
+    if n is not None and found < n:
+        warnings.append("asked for %d bars, found %d; totals cover the %d found" % (n, found, found))
 
     if not bars:
         result = {"status": "not available", "reason": "no_bars_selected", "symbol": symbol,
@@ -382,7 +416,7 @@ def compute(payload):
     with localcontext() as ctx:
         ctx.prec = 28
         totals = {field: _total(bars, field) for field in ("volume", "bid_volume", "ask_volume", "delta")}
-        total_volume = sum(b["volume"] for b in bars)
+        total_volume = None if any(b["volume"] is None for b in bars) else sum(b["volume"] for b in bars)
         cumulative, broken, cumulative_rows = Decimal(0), False, []
         for bar in bars:
             if bar["delta"] is None:
@@ -390,7 +424,7 @@ def compute(payload):
             elif not broken:
                 cumulative += bar["delta"]
             cumulative_rows.append({
-                "ts": _iso(bar["ts"]), "volume": _fmt(bar["volume"]),
+                "ts": _iso(bar["ts"]), "volume": None if bar["volume"] is None else _fmt(bar["volume"]),
                 "bid_volume": None if bar["bid_volume"] is None else _fmt(bar["bid_volume"]),
                 "ask_volume": None if bar["ask_volume"] is None else _fmt(bar["ask_volume"]),
                 "delta": None if bar["delta"] is None else _fmt(bar["delta"]),
@@ -408,11 +442,13 @@ def compute(payload):
             "across_roll": across_roll,
             "roll_verified": all(bar["contract"] is not None for bar in bars),
             "includes_forming_bar": any(bar["forming"] for bar in bars),
+            "includes_provisional_bar": any(bar["provisional"] for bar in bars),
+            "short_of_n": {"asked": n, "found": found} if n is not None and found < n else None,
             "per_bar": cumulative_rows,
         }
         if across_roll:
             result["contract_totals"] = _subtotals(bars)
-    for field in ("bid_volume", "ask_volume", "delta"):
+    for field in ("volume", "bid_volume", "ask_volume", "delta"):
         if totals[field]["status"] != "ok":
             warnings.append("%s is missing on %d of %d selected bars; its total is not available, not zero"
                             % (field, totals[field]["missing_bars"], len(bars)))
@@ -429,7 +465,8 @@ def exit_code(output):
         return 4
     whole = all(total["status"] == "ok" for total in result["totals"].values())
     clean = (whole and result["volume_weighted_price"]["status"] == "ok" and not output["excluded"]
-             and result.get("roll_verified") and not result.get("includes_forming_bar"))
+             and result.get("roll_verified") and not result.get("includes_forming_bar")
+             and not result.get("includes_provisional_bar") and result.get("short_of_n") is None)
     return 0 if clean else 4
 
 
